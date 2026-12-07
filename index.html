@@ -52,9 +52,13 @@ nav .links a:hover,nav .links a:focus-visible{outline:none;text-decoration:under
 </div></nav>
 
 <style>
-.cover{position:relative;text-align:center;overflow:hidden;padding-top:clamp(36px,7vw,72px);background:var(--grain),var(--paper)}
-.cover .sky{position:absolute;inset:0 0 auto 0;height:75%;pointer-events:none}
-.cover .sky i{position:absolute;border-radius:50%;filter:blur(40px);opacity:.5}
+.cover{position:relative;text-align:center;overflow:hidden;padding-top:clamp(36px,7vw,72px);background:
+  radial-gradient(50% 38% at 12% 8%,rgba(185,203,217,.55),rgba(185,203,217,0) 100%),
+  radial-gradient(55% 40% at 92% 6%,rgba(191,208,220,.55),rgba(191,208,220,0) 100%),
+  radial-gradient(45% 30% at 50% 42%,rgba(242,220,195,.35),rgba(242,220,195,0) 100%),
+  radial-gradient(35% 25% at 96% 62%,rgba(199,213,222,.3),rgba(199,213,222,0) 100%),
+  radial-gradient(35% 25% at 4% 66%,rgba(240,217,196,.3),rgba(240,217,196,0) 100%),
+  var(--grain),var(--paper)}
 .cover .info{position:relative;z-index:2;padding:0 16px}
 .cover .mono{width:auto;height:clamp(104px,15vw,140px)}
 .cover .k{margin:clamp(22px,4vw,34px) 0 0;color:var(--soft);font-size:clamp(13px,1.6vw,15px)}
@@ -70,13 +74,6 @@ nav .links a:hover,nav .links a:focus-visible{outline:none;text-decoration:under
 @media(prefers-reduced-motion:no-preference){.fade{animation:fade 1.6s ease both}.f2{animation-delay:.3s}.f3{animation-delay:.6s}@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
 </style>
 <header class="cover" id="inicio">
-  <div class="sky" aria-hidden="true">
-    <i style="left:-10%;top:-8%;width:50%;height:55%;background:#b9cbd9"></i>
-    <i style="right:-12%;top:-10%;width:55%;height:60%;background:#bfd0dc"></i>
-    <i style="left:25%;top:30%;width:40%;height:35%;background:#f2dcc3;opacity:.35"></i>
-    <i style="right:-6%;top:55%;width:32%;height:30%;background:#c7d5de;opacity:.35"></i>
-    <i style="left:-8%;top:60%;width:30%;height:28%;background:#f0d9c4;opacity:.35"></i>
-  </div>
   <div class="info">
     <img class="mono fade" src="monograma.png" alt="Monograma A J" width="195" height="275">
     <p class="k sp fade f2">Vamos nos casar</p>
