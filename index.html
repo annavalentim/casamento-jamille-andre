@@ -258,6 +258,12 @@ dialog .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;
 .qr img,.qr canvas{width:168px;height:168px;padding:8px;background:#fff}
 dialog textarea{min-height:0;font:13px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);word-break:break-all}
 dialog .row{margin-top:12px}
+dialog .reg{margin:26px 0 4px;padding-top:20px;border-top:1px solid var(--line)}
+dialog #giftWho{text-align:center}
+.go.ghost{background:none;color:var(--ink)}
+.go.ghost:hover,.go.ghost:focus-visible{background:var(--ink);color:var(--paper)}
+dialog #giftMsg{margin:12px 0 0;font-style:italic}
+dialog #giftMsg:empty{display:none}
 @media(max-width:520px){.glist li{grid-template-columns:minmax(0,1fr) auto;row-gap:10px}.glist li button{grid-column:1/-1;justify-self:start}}
 </style>
 <section class="band sand" id="presentes">
@@ -292,7 +298,11 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
   <h3 id="giftName"></h3><p class="val" id="giftVal"></p>
   <div id="pixOn"><div class="qr" id="giftQr"></div><p class="lead">Pague pelo app do seu banco com o QR code ou com o PIX copia e cola:</p>
     <textarea id="giftCode" readonly rows="3" aria-label="PIX copia e cola"></textarea>
-    <div class="row"><button class="go" type="button" id="giftCopy">Copiar código PIX</button></div></div>
+    <div class="row"><button class="go" type="button" id="giftCopy">Copiar código PIX</button></div>
+    <div id="giftReg" hidden><p class="lead reg">Depois de pagar, deixe seu nome para os noivos saberem quem presenteou:</p>
+      <input type="text" id="giftWho" placeholder="Seu nome" aria-label="Seu nome" autocomplete="name">
+      <div class="row"><button class="go ghost" type="button" id="giftDone">Já fiz o PIX ♡</button></div>
+      <p class="lead" id="giftMsg" role="status"></p></div></div>
   <p class="lead" id="pixOff">A chave PIX será publicada em breve. Obrigado pelo carinho.</p>
 </dialog>
 
@@ -302,6 +312,7 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
 
   // ===== Ajuste aqui =====
   const WHATSAPP = '';      // número dos noivos com DDI e DDD, só dígitos, ex.: 5521999999999
+  const PRESENTES_URL = '';  // endereço do Apps Script da planilha de presentes
   const PIX_CHAVE = '0cc92798-ae01-4856-8d11-ab7827dbdc9f', PIX_NOME = 'Jamille da Silva Mohamed', PIX_CIDADE = 'SAO PAULO';
   const DEADLINE = new Date('2027-02-21T00:00:00-03:00');
   const TARGET = new Date('2027-05-22T20:00:00-03:00');
@@ -364,11 +375,15 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
   const brcode = v => { const b = tlv('00', '01') + tlv('26', tlv('00', 'br.gov.bcb.pix') + tlv('01', PIX_CHAVE)) + tlv('52', '0000') + tlv('53', '986') + tlv('54', v.toFixed(2)) + tlv('58', 'BR')
     + tlv('59', plain(PIX_NOME || 'ANDRE E JAMILLE').slice(0, 25)) + tlv('60', plain(PIX_CIDADE).slice(0, 15)) + tlv('62', tlv('05', '***')) + '6304'; return b + crc16(b); };
   const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0 });
-  const list = $('gifts');
-  list.innerHTML = COTAS.map((x, i) => `<li><div><h3>${x.nome}</h3><p>${x.desc}</p></div><span class="v">${brl(x.valor)}</span><button type="button" data-i="${i}">Presentear</button></li>`).join('');
+  const list = $('gifts'); let dados = new Set();
+  const render = () => { list.innerHTML = COTAS.map((x, i) => dados.has(x.nome) ? '' : `<li><div><h3>${x.nome}</h3><p>${x.desc}</p></div><span class="v">${brl(x.valor)}</span><button type="button" data-i="${i}">Presentear</button></li>`).join(''); };
+  render();
+  if (PRESENTES_URL) fetch(PRESENTES_URL + '?acao=lista').then(r => r.json()).then(d => { dados = new Set(d.dados || []); render(); }).catch(() => {});
+  let atual = null;
   const dlg = $('giftDlg'); let code = '';
   list.addEventListener('click', e => {
-    const b = e.target.closest('button[data-i]'); if (!b) return; const x = COTAS[+b.dataset.i];
+    const b = e.target.closest('button[data-i]'); if (!b) return; const x = COTAS[+b.dataset.i]; atual = x;
+    $('giftReg').hidden = !PRESENTES_URL; $('giftMsg').textContent = ''; $('giftDone').disabled = false; $('giftDone').textContent = 'Já fiz o PIX ♡';
     $('giftName').textContent = x.nome; $('giftVal').textContent = brl(x.valor);
     const on = !!PIX_CHAVE; $('pixOn').hidden = !on; $('pixOff').hidden = on; const qr = $('giftQr'); qr.innerHTML = '';
     if (on) { code = brcode(x.valor); $('giftCode').value = code;
@@ -376,6 +391,17 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   });
   $('giftCopy').addEventListener('click', e => copy(e.target, code, 'Código copiado!', 'Copiar código PIX'));
+  $('giftDone').addEventListener('click', () => {
+    const quem = $('giftWho').value.trim();
+    if (!quem) { $('giftMsg').textContent = 'Escreva seu nome, por favor.'; $('giftWho').focus(); return; }
+    const btn = $('giftDone'); btn.disabled = true; btn.textContent = 'Registrando…';
+    const q = new URLSearchParams({ acao: 'presentear', cota: atual.nome, valor: atual.valor, nome: quem });
+    fetch(PRESENTES_URL + '?' + q).then(r => r.json()).then(d => {
+      if (!d.ok) throw 0;
+      dados.add(atual.nome); render(); btn.textContent = 'Registrado ♡';
+      $('giftMsg').textContent = 'Muito obrigado pelo carinho, ' + quem.split(' ')[0] + '!';
+    }).catch(() => { btn.disabled = false; btn.textContent = 'Já fiz o PIX ♡'; $('giftMsg').textContent = 'Não foi possível registrar agora. Tente de novo em instantes.'; });
+  });
   $('giftClose').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 }
