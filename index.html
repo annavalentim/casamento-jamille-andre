@@ -37,6 +37,7 @@ a{color:inherit}
 .gold-t{color:rgba(80,73,49,.66)}
 .gold-t .hrt path{fill-opacity:.66}
 .ufo{margin:12px 0 0;font-size:30px;line-height:1;letter-spacing:.2em;padding-left:.2em}
+.pixqr{display:block;width:min(220px,70%);height:auto;margin:16px auto 6px;padding:10px;background:#fff;border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -267,7 +268,7 @@ dialog .row{margin-top:12px}
     <div class="pix">
       <h3 class="script">Prefere escolher o valor?</h3>
       <p>Qualquer quantia será recebida com muito carinho.</p>
-      <p class="key" id="pixKey"></p><p id="pixName"></p>
+      <img class="pixqr" src="pix-qr.png" alt="QR code PIX para presentear André e Jamille com o valor que quiser" width="680" height="680"><p id="pixName"></p>
       <div class="row" style="margin-top:16px"><button class="go" type="button" id="pixCopy">Copiar chave PIX</button></div>
     </div>
   </div>
@@ -352,7 +353,6 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
   const copy = async (btn, text, ok, label) => { try { await navigator.clipboard.writeText(text); btn.textContent = ok; } catch { btn.textContent = 'Selecione o texto acima'; } setTimeout(() => btn.textContent = label, 2500); };
   $('rsvpCopy').addEventListener('click', e => copy(e.target, msg, 'Copiado!', 'Copiar mensagem'));
 
-  $('pixKey').textContent = PIX_CHAVE || 'Chave PIX em breve';
   $('pixName').textContent = PIX_NOME ? 'Em nome de ' + PIX_NOME : '';
   if (!PIX_CHAVE) $('pixCopy').hidden = true;
   $('pixCopy').addEventListener('click', e => copy(e.target, PIX_CHAVE, 'Chave copiada!', 'Copiar chave PIX'));
