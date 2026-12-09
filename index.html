@@ -318,7 +318,7 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
     { nome: 'Noite no Coco Bongo', desc: 'Show e festa na balada mais famosa de Cancún', valor: 1000 },
     { nome: 'Jantar com lagosta no galeão', desc: 'Pôr do sol na lagoa, saxofone ao vivo e jantar a dois', valor: 1300 },
     { nome: 'Jantar à luz de velas à beira-mar', desc: 'Uma noite a dois na areia, sob as estrelas', valor: 1500 }
-  ];
+  ].sort((a, b) => a.valor - b.valor);
 
   const pad = n => String(n).padStart(2, '0');
   const tick = () => { let t = Math.max(0, Math.floor((TARGET - new Date()) / 1000)); const d = Math.floor(t / 86400); t %= 86400;
