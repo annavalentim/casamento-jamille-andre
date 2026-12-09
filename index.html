@@ -262,7 +262,7 @@ dialog .row{margin-top:12px}
 <section class="band sand" id="presentes">
   <div class="wrap">
     <div class="head"><img class="lily" src="copo-de-leite.png" alt="" width="334" height="434"><p class="sp" style="margin:0;color:var(--soft)">Lista de presentes</p><h2>presentes</h2></div>
-    <p class="gintro">Sua presença é o nosso maior presente. Para quem desejar nos presentear, reunimos algumas cotas para a lua de mel, com pagamento por PIX.</p>
+    <p class="gintro">Sua presença é o nosso maior presente. Para quem desejar nos presentear, reunimos algumas cotas para a nossa lua de mel em Cancún, com pagamento por PIX.</p>
     <ul class="glist" id="gifts"></ul>
     <p class="sample">Cotas e valores de exemplo, a lista definitiva entra em breve.</p>
     <div class="pix">
@@ -306,13 +306,16 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
   const DEADLINE = new Date('2027-02-21T00:00:00-03:00');
   const TARGET = new Date('2027-05-22T20:00:00-03:00');
   const COTAS = [
-    { nome: 'Jantar a dois', desc: 'Um jantar especial na lua de mel', valor: 300 },
-    { nome: 'Brinde dos noivos', desc: 'Uma garrafa para brindarmos a vocês', valor: 200 },
-    { nome: 'Café da manhã na cama', desc: 'Para começar o dia sem pressa', valor: 150 },
-    { nome: 'Passeio de barco', desc: 'Uma tarde no mar a dois', valor: 450 },
-    { nome: 'Dia de spa', desc: 'Para descansar depois da festa', valor: 500 },
-    { nome: 'Noite especial', desc: 'Um upgrade na hospedagem', valor: 700 },
-    { nome: 'Passagens', desc: 'Para chegarmos ao destino', valor: 1000 }
+    { nome: 'Drinks à beira-mar', desc: 'Um brinde a vocês nas areias do Caribe', valor: 150 },
+    { nome: 'Jantar romântico em Cancún', desc: 'Um jantar a dois de frente para o mar', valor: 350 },
+    { nome: 'Mergulho nos cenotes', desc: 'Nadar nas piscinas naturais da Riviera Maya', valor: 300 },
+    { nome: 'Passeio a Tulum', desc: 'As ruínas maias à beira do mar azul', valor: 350 },
+    { nome: 'Catamarã até Isla Mujeres', desc: 'Um dia de mar, sol e snorkel', valor: 450 },
+    { nome: 'Visita a Chichén Itzá', desc: 'Conhecer uma das maravilhas do mundo', valor: 400 },
+    { nome: 'Dia no parque Xcaret', desc: 'Natureza, cultura e o show à noite', valor: 500 },
+    { nome: 'Spa no resort', desc: 'Para descansar depois da festa', valor: 600 },
+    { nome: 'Upgrade de quarto', desc: 'Uma noite especial com vista para o mar', valor: 800 },
+    { nome: 'Passagens para Cancún', desc: 'Para chegarmos ao Caribe', valor: 1000 }
   ];
 
   const pad = n => String(n).padStart(2, '0');
