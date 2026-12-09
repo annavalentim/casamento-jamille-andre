@@ -296,7 +296,7 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
 <dialog id="giftDlg" aria-labelledby="giftName">
   <button class="x" type="button" id="giftClose" aria-label="Fechar">×</button>
   <h3 id="giftName"></h3><p class="val" id="giftVal"></p>
-  <div id="pixOn"><div class="qr" id="giftQr"></div><p class="lead">Pague pelo app do seu banco com o QR code ou com o PIX copia e cola:</p>
+  <div id="pixOn"><div class="qr" id="giftQr"></div><p class="lead" id="giftLead">Pague pelo app do seu banco com o QR code ou com o PIX copia e cola:</p>
     <textarea id="giftCode" readonly rows="3" aria-label="PIX copia e cola"></textarea>
     <div class="row"><button class="go" type="button" id="giftCopy">Copiar código PIX</button></div>
     <div id="giftReg" hidden><p class="lead reg">Depois de pagar, deixe seu nome para os noivos saberem quem presenteou:</p>
@@ -317,6 +317,7 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
   const DEADLINE = new Date('2027-02-21T00:00:00-03:00');
   const TARGET = new Date('2027-05-22T20:00:00-03:00');
   const COTAS = [
+    { nome: 'Prefere escolher o valor?', desc: 'Contribua com o valor que desejar para a nossa lua de mel', valor: 0 },
     { nome: 'Pôr do sol de veleiro', desc: 'Champanhe a bordo e o Caribe só para nós', valor: 5000 },
     { nome: 'Piquenique na praia', desc: 'Toalha na areia, frutas e espumante para dois', valor: 700 },
     { nome: 'Cenote', desc: 'Um mergulho nas águas cristalinas da Riviera Maya', valor: 800 },
@@ -340,7 +341,7 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
     { nome: 'Noite no Coco Bongo', desc: 'Show e festa na balada mais famosa de Cancún', valor: 2000 },
     { nome: 'Jantar com lagosta no galeão', desc: 'Pôr do sol na lagoa, saxofone ao vivo e jantar a dois', valor: 1300 },
     { nome: 'Jantar à luz de velas à beira-mar', desc: 'Uma noite a dois na areia, sob as estrelas', valor: 4500 }
-  ].filter(x => !x.presenteado).sort((a, b) => a.valor - b.valor); // cota com presenteado: true some do site
+  ].filter(x => !x.presenteado).sort((a, b) => (a.valor || 1e9) - (b.valor || 1e9)); // valor 0 = valor livre, fica no fim // cota com presenteado: true some do site
 
   const pad = n => String(n).padStart(2, '0');
   const tick = () => { let t = Math.max(0, Math.floor((TARGET - new Date()) / 1000)); const d = Math.floor(t / 86400); t %= 86400;
@@ -382,11 +383,11 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
   const tlv = (id, v) => id + String(v.length).padStart(2, '0') + v;
   const crc16 = s => { let c = 0xFFFF; for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = c & 0x8000 ? (c << 1) ^ 0x1021 : c << 1; c &= 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, '0'); };
   const plain = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]/g, '').toUpperCase();
-  const brcode = v => { const b = tlv('00', '01') + tlv('26', tlv('00', 'br.gov.bcb.pix') + tlv('01', PIX_CHAVE)) + tlv('52', '0000') + tlv('53', '986') + tlv('54', v.toFixed(2)) + tlv('58', 'BR')
+  const brcode = v => { const b = tlv('00', '01') + tlv('26', tlv('00', 'br.gov.bcb.pix') + tlv('01', PIX_CHAVE)) + tlv('52', '0000') + tlv('53', '986') + (v ? tlv('54', v.toFixed(2)) : '') + tlv('58', 'BR')
     + tlv('59', plain(PIX_NOME || 'ANDRE E JAMILLE').slice(0, 25)) + tlv('60', plain(PIX_CIDADE).slice(0, 15)) + tlv('62', tlv('05', '***')) + '6304'; return b + crc16(b); };
   const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0 });
   const list = $('gifts'); let dados = new Set();
-  const render = () => { list.innerHTML = COTAS.map((x, i) => dados.has(x.nome) ? '' : `<li><div><h3>${x.nome}</h3><p>${x.desc}</p></div><span class="v">${brl(x.valor)}</span><button type="button" data-i="${i}">Presentear</button></li>`).join(''); };
+  const render = () => { list.innerHTML = COTAS.map((x, i) => dados.has(x.nome) ? '' : `<li><div><h3>${x.nome}</h3><p>${x.desc}</p></div><span class="v">${x.valor ? brl(x.valor) : 'Valor livre'}</span><button type="button" data-i="${i}">Presentear</button></li>`).join(''); };
   render();
   if (PRESENTES_URL) fetch(PRESENTES_URL + '?acao=lista').then(r => r.json()).then(d => { dados = new Set(d.dados || []); render(); }).catch(() => {});
   let atual = null;
@@ -394,7 +395,8 @@ footer p.sp{margin:8px 0 0;color:var(--soft)}
   list.addEventListener('click', e => {
     const b = e.target.closest('button[data-i]'); if (!b) return; const x = COTAS[+b.dataset.i]; atual = x;
     $('giftReg').hidden = !PRESENTES_URL; $('giftMsg').textContent = ''; $('giftDone').disabled = false; $('giftDone').textContent = 'Já fiz o PIX ♡';
-    $('giftName').textContent = x.nome; $('giftVal').textContent = brl(x.valor);
+    $('giftName').textContent = x.nome; $('giftVal').textContent = x.valor ? brl(x.valor) : 'Valor livre';
+    $('giftLead').textContent = x.valor ? 'Pague pelo app do seu banco com o QR code ou com o PIX copia e cola:' : 'Pague pelo app do seu banco com o QR code ou com o PIX copia e cola. O valor você escolhe na hora de pagar:';
     const on = !!PIX_CHAVE; $('pixOn').hidden = !on; $('pixOff').hidden = on; const qr = $('giftQr'); qr.innerHTML = '';
     if (on) { code = brcode(x.valor); $('giftCode').value = code;
       try { if (window.QRCode) new QRCode(qr, { text: code, width: 168, height: 168, correctLevel: QRCode.CorrectLevel.M }); } catch (er) { qr.innerHTML = ''; } }
